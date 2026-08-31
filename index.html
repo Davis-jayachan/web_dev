@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Saffron Table restaurant website demonstrating fixed, fluid, adaptive and responsive web layouts.">
+  <title>Saffron Table | Layout Demonstrator</title>
+
+  <style>
+    /* =========================================================
+       DESIGN TOKENS
+       ========================================================= */
+    :root {
+      --bg: #f7f2e8;
+      --surface: #fffdf8;
+      --surface-2: #f2e6cf;
+      --ink: #2a2119;
+      --muted: #695d51;
+      --accent: #8a3d20;
+      --accent-dark: #682b16;
+      --gold: #c9963b;
+      --line: #d6c6ad;
+      --success: #48633f;
+      --shadow: 0 12px 30px rgba(42, 33, 25, 0.12);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --focus: 3px solid #174ea6;
+      --font-serif: Georgia, "Times New Roman", serif;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at top left, rgba(201, 150, 59, 0.12), transparent 28rem),
+        var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+    }
+
+    img,
+    svg {
+      display: block;
+      max-width: 100%;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    :focus-visible {
+      outline: var(--focus);
+      outline-offset: 3px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: 1rem;
+      top: -5rem;
+      z-index: 999;
+      padding: 0.7rem 1rem;
+      background: #fff;
+      color: #000;
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .skip-link:focus {
+      top: 1rem;
+    }
+
+    /* =========================================================
+       LAYOUT DEMONSTRATOR CONTROLS
+       ========================================================= */
+    .demo-toolbar {
+      width: min(1120px, 94%);
+      margin: 1rem auto;
+      padding: 1rem;
+      background: rgba(255, 253, 248, 0.96);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .demo-toolbar__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .demo-toolbar h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(1.25rem, 2vw, 1.75rem);
+    }
+
+    .viewport-indicator {
+      margin: 0;
+      padding: 0.4rem 0.75rem;
+      background: var(--ink);
+      color: #fff;
+      border-radius: 999px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .layout-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-top: 0.9rem;
+    }
+
+    .layout-tab {
+      border: 2px solid var(--accent);
+      border-radius: 999px;
+      padding: 0.55rem 0.95rem;
+      background: transparent;
+      color: var(--accent-dark);
+      cursor: pointer;
+      font-weight: 750;
+      transition: background-color 150ms ease, color 150ms ease, transform 150ms ease;
+    }
+
+    .layout-tab:hover {
+      transform: translateY(-1px);
+    }
+
+    .layout-tab[aria-selected="true"] {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .mode-panel {
+      margin-top: 0.9rem;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.7rem;
+    }
+
+    .mode-panel article {
+      padding: 0.8rem;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+    }
+
+    .mode-panel h2 {
+      margin: 0 0 0.2rem;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-dark);
+    }
+
+    .mode-panel p {
+      margin: 0;
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 700px) {
+      .mode-panel {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* =========================================================
+       RESTAURANT VISUAL DESIGN
+       ========================================================= */
+    .restaurant-site {
+      margin-bottom: 2rem;
+    }
+
+    .site-shell {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .site-header {
+      background:
+        linear-gradient(125deg, rgba(42, 33, 25, 0.94), rgba(104, 43, 22, 0.92)),
+        linear-gradient(45deg, #5c2c18, #c9963b);
+      color: #fff;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.2rem 1.5rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 54px;
+      height: 54px;
+      flex: 0 0 54px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      border: 2px solid rgba(255,255,255,0.55);
+      background: rgba(255,255,255,0.08);
+      font-size: 1.8rem;
+    }
+
+    .brand h2 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(1.55rem, 3vw, 2.25rem);
+      line-height: 1;
+    }
+
+    .brand p {
+      margin: 0.25rem 0 0;
+      color: #f6e9d5;
+      font-size: 0.92rem;
+    }
+
+    .site-nav {
+      border-top: 1px solid rgba(255,255,255,0.18);
+      background: rgba(0,0,0,0.14);
+    }
+
+    .site-nav ul {
+      margin: 0;
+      padding: 0.65rem 1.5rem;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .site-nav a {
+      display: inline-block;
+      padding: 0.35rem 0.1rem;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      border-bottom: 2px solid transparent;
+    }
+
+    .site-nav a:hover,
+    .site-nav a:focus-visible {
+      border-bottom-color: var(--gold);
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      min-height: 290px;
+      display: grid;
+      align-items: center;
+      background:
+        radial-gradient(circle at 82% 28%, rgba(201,150,59,0.27), transparent 13rem),
+        linear-gradient(135deg, #fff7e7 0%, #f2e1bf 100%);
+    }
+
+    .hero::after {
+      content: "✦";
+      position: absolute;
+      right: 6%;
+      top: 8%;
+      font-size: 10rem;
+      line-height: 1;
+      color: rgba(138,61,32,0.08);
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      padding: 2.7rem 1.5rem;
+      max-width: 720px;
+    }
+
+    .eyebrow {
+      margin: 0 0 0.5rem;
+      color: var(--accent);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      font-size: 0.78rem;
+    }
+
+    .hero h3 {
+      margin: 0;
+      max-width: 18ch;
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 5vw, 3.8rem);
+      line-height: 1.02;
+    }
+
+    .hero p {
+      max-width: 60ch;
+      margin: 1rem 0 0;
+      color: var(--muted);
+    }
+
+    .hero-cta {
+      display: inline-block;
+      margin-top: 1.1rem;
+      padding: 0.7rem 1rem;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 800;
+    }
+
+    .content-area {
+      padding: 1.5rem;
+    }
+
+    .section-heading {
+      margin: 0 0 1rem;
+      font-family: var(--font-serif);
+      font-size: clamp(1.45rem, 2vw, 2rem);
+    }
+
+    .menu-grid {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .dish-card {
+      padding: 1rem;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+    }
+
+    .dish-card__top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .dish-card h4 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+    }
+
+    .price {
+      color: var(--accent-dark);
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    .dish-card p {
+      margin: 0.4rem 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .specials-panel {
+      padding: 1rem;
+      background: linear-gradient(145deg, #4e2b1e, #7a3b21);
+      color: #fff;
+      border-radius: var(--radius);
+    }
+
+    .specials-panel h3 {
+      margin-top: 0;
+      font-family: var(--font-serif);
+    }
+
+    .special-list {
+      padding-left: 1.15rem;
+      margin: 0.5rem 0 0;
+    }
+
+    .special-list li + li {
+      margin-top: 0.55rem;
+    }
+
+    .info-grid {
+      display: grid;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .info-card {
+      padding: 1rem;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+    }
+
+    .info-card h3 {
+      margin-top: 0;
+      font-family: var(--font-serif);
+    }
+
+    .info-card p {
+      margin: 0.25rem 0;
+    }
+
+    .site-footer {
+      padding: 1rem 1.5rem;
+      background: var(--ink);
+      color: #f7eee2;
+      text-align: center;
+    }
+
+    .site-footer p {
+      margin: 0;
+    }
+
+    /* =========================================================
+       FIXED LAYOUT
+       - Genuine 980px content width
+       - Fixed internal columns
+       - Intentionally overflows on narrow screens
+       ========================================================= */
+    /* FIXED LAYOUT */
+    body[data-layout="fixed"] .site-shell {
+      width: 980px;
+      margin: 0 auto;
+    }
+
+    body[data-layout="fixed"] .brand-row,
+    body[data-layout="fixed"] .site-nav ul,
+    body[data-layout="fixed"] .hero-content,
+    body[data-layout="fixed"] .content-area,
+    body[data-layout="fixed"] .site-footer {
+      width: 978px;
+    }
+
+    body[data-layout="fixed"] .main-layout {
+      display: grid;
+      grid-template-columns: 640px 290px;
+      gap: 20px;
+    }
+
+    body[data-layout="fixed"] .menu-grid {
+      grid-template-columns: repeat(2, 310px);
+      gap: 20px;
+    }
+
+    body[data-layout="fixed"] .info-grid {
+      grid-template-columns: 465px 465px;
+      gap: 20px;
+    }
+
+    /* =========================================================
+       FLUID LAYOUT
+       - Percentage-based dimensions
+       - Continuous expansion/contraction
+       - No breakpoint-driven restructuring
+       ========================================================= */
+    /* FLUID LAYOUT */
+    body[data-layout="fluid"] .site-shell {
+      width: 90%;
+      margin: 0 auto;
+    }
+
+    body[data-layout="fluid"] .main-layout {
+      display: grid;
+      grid-template-columns: 66% 31%;
+      gap: 3%;
+    }
+
+    body[data-layout="fluid"] .menu-grid {
+      grid-template-columns: 48.5% 48.5%;
+      gap: 3%;
+    }
+
+    body[data-layout="fluid"] .info-grid {
+      grid-template-columns: 48.5% 48.5%;
+      gap: 3%;
+    }
+
+    body[data-layout="fluid"] .brand-mark {
+      width: 8%;
+      min-width: 42px;
+      max-width: 58px;
+      height: auto;
+      aspect-ratio: 1;
+      flex-basis: auto;
+    }
+
+    /* =========================================================
+       ADAPTIVE LAYOUT
+       - Discrete fixed layouts chosen at breakpoints
+       - No continuous width scaling within each state
+       ========================================================= */
+    /* ADAPTIVE LAYOUT */
+    body[data-layout="adaptive"] .site-shell {
+      margin: 0 auto;
+    }
+
+    body[data-layout="adaptive"] .main-layout,
+    body[data-layout="adaptive"] .menu-grid,
+    body[data-layout="adaptive"] .info-grid {
+      display: grid;
+    }
+
+    @media (min-width: 901px) {
+      body[data-layout="adaptive"] .site-shell {
+        width: 1040px;
+      }
+
+      body[data-layout="adaptive"] .main-layout {
+        grid-template-columns: 680px 300px;
+        gap: 28px;
+      }
+
+      body[data-layout="adaptive"] .menu-grid {
+        grid-template-columns: repeat(2, 330px);
+        gap: 20px;
+      }
+
+      body[data-layout="adaptive"] .info-grid {
+        grid-template-columns: 490px 490px;
+        gap: 20px;
+      }
+    }
+
+    @media (min-width: 601px) and (max-width: 900px) {
+      body[data-layout="adaptive"] .site-shell {
+        width: 760px;
+      }
+
+      body[data-layout="adaptive"] .main-layout {
+        grid-template-columns: 470px 240px;
+        gap: 20px;
+      }
+
+      body[data-layout="adaptive"] .menu-grid {
+        grid-template-columns: 225px 225px;
+        gap: 20px;
+      }
+
+      body[data-layout="adaptive"] .info-grid {
+        grid-template-columns: 350px 350px;
+        gap: 20px;
+      }
+
+      body[data-layout="adaptive"] .hero h3 {
+        font-size: 2.7rem;
+      }
+    }
+
+    @media (max-width: 600px) {
+      body[data-layout="adaptive"] .site-shell {
+        width: 360px;
+      }
+
+      body[data-layout="adaptive"] .brand-row {
+        display: block;
+      }
+
+      body[data-layout="adaptive"] .brand {
+        margin-bottom: 0.8rem;
+      }
+
+      body[data-layout="adaptive"] .site-nav ul {
+        display: grid;
+        grid-template-columns: 160px 160px;
+        gap: 8px;
+      }
+
+      body[data-layout="adaptive"] .main-layout {
+        grid-template-columns: 328px;
+        gap: 18px;
+      }
+
+      body[data-layout="adaptive"] .menu-grid {
+        grid-template-columns: 328px;
+        gap: 12px;
+      }
+
+      body[data-layout="adaptive"] .info-grid {
+        grid-template-columns: 328px;
+        gap: 12px;
+      }
+
+      body[data-layout="adaptive"] .hero {
+        min-height: 340px;
+      }
+
+      body[data-layout="adaptive"] .hero h3 {
+        font-size: 2.2rem;
+      }
+    }
+
+    /* =========================================================
+       RESPONSIVE LAYOUT
+       - Fluid sizing + max-width
+       - Grid/Flexbox
+       - Meaningful breakpoint changes
+       ========================================================= */
+    /* RESPONSIVE LAYOUT */
+    body[data-layout="responsive"] .site-shell {
+      width: min(1120px, 94vw);
+      margin: 0 auto;
+    }
+
+    body[data-layout="responsive"] .main-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(250px, 0.9fr);
+      gap: clamp(1rem, 3vw, 2rem);
+    }
+
+    body[data-layout="responsive"] .menu-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(0.8rem, 2vw, 1rem);
+    }
+
+    body[data-layout="responsive"] .info-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    body[data-layout="responsive"] .hero-content {
+      padding-inline: clamp(1.2rem, 4vw, 3rem);
+    }
+
+    body[data-layout="responsive"] .content-area {
+      padding: clamp(1rem, 3vw, 2rem);
+    }
+
+    @media (max-width: 900px) {
+      body[data-layout="responsive"] .main-layout {
+        grid-template-columns: 1fr;
+      }
+
+      body[data-layout="responsive"] .specials-panel {
+        order: -1;
+      }
+    }
+
+    @media (max-width: 640px) {
+      body[data-layout="responsive"] .brand-row {
+        align-items: flex-start;
+      }
+
+      body[data-layout="responsive"] .brand p {
+        max-width: 22ch;
+      }
+
+      body[data-layout="responsive"] .site-nav ul {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.4rem 0.8rem;
+      }
+
+      body[data-layout="responsive"] .site-nav a {
+        width: 100%;
+      }
+
+      body[data-layout="responsive"] .menu-grid,
+      body[data-layout="responsive"] .info-grid {
+        grid-template-columns: 1fr;
+      }
+
+      body[data-layout="responsive"] .hero {
+        min-height: 320px;
+      }
+
+      body[data-layout="responsive"] .hero::after {
+        font-size: 7rem;
+      }
+    }
+
+    @media (max-width: 430px) {
+      body[data-layout="responsive"] .brand-row {
+        display: block;
+      }
+
+      body[data-layout="responsive"] .brand {
+        margin-bottom: 0.75rem;
+      }
+
+      body[data-layout="responsive"] .site-nav ul {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* =========================================================
+       SMALL UTILITY DETAILS
+       ========================================================= */
+    .mode-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin-left: auto;
+      padding: 0.35rem 0.7rem;
+      border: 1px solid rgba(255,255,255,0.45);
+      border-radius: 999px;
+      background: rgba(0,0,0,0.15);
+      font-size: 0.78rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .mode-label::before {
+      content: "●";
+      color: #ffd27a;
+    }
+
+    .visually-hidden {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      padding: 0 !important;
+      margin: -1px !important;
+      overflow: hidden !important;
+      clip: rect(0, 0, 0, 0) !important;
+      white-space: nowrap !important;
+      border: 0 !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+  </style>
+</head>
+
+<body data-layout="responsive">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <section class="demo-toolbar" aria-labelledby="demo-title">
+    <div class="demo-toolbar__top">
+      <h1 id="demo-title">Layout Demonstrator</h1>
+      <p class="viewport-indicator" aria-live="polite">
+        Viewport: <span id="viewportWidth">—</span> px
+      </p>
+    </div>
+
+    <div
+      class="layout-tabs"
+      role="tablist"
+      aria-label="Choose a website layout demonstration"
+    >
+      <button
+        class="layout-tab"
+        id="tab-fixed"
+        type="button"
+        role="tab"
+        aria-selected="false"
+        aria-controls="mode-description"
+        tabindex="-1"
+        data-layout-choice="fixed"
+      >
+        Fixed
+      </button>
+
+      <button
+        class="layout-tab"
+        id="tab-fluid"
+        type="button"
+        role="tab"
+        aria-selected="false"
+        aria-controls="mode-description"
+        tabindex="-1"
+        data-layout-choice="fluid"
+      >
+        Fluid
+      </button>
+
+      <button
+        class="layout-tab"
+        id="tab-adaptive"
+        type="button"
+        role="tab"
+        aria-selected="false"
+        aria-controls="mode-description"
+        tabindex="-1"
+        data-layout-choice="adaptive"
+      >
+        Adaptive
+      </button>
+
+      <button
+        class="layout-tab"
+        id="tab-responsive"
+        type="button"
+        role="tab"
+        aria-selected="true"
+        aria-controls="mode-description"
+        tabindex="0"
+        data-layout-choice="responsive"
+      >
+        Responsive
+      </button>
+    </div>
+
+    <div
+      id="mode-description"
+      class="mode-panel"
+      role="tabpanel"
+      aria-live="polite"
+      aria-labelledby="tab-responsive"
+    >
+      <article>
+        <h2>Definition</h2>
+        <p id="modeDefinition">
+          Fluid dimensions combined with deliberate breakpoint-based structural changes.
+        </p>
+      </article>
+      <article>
+        <h2>Principal advantage</h2>
+        <p id="modeAdvantage">
+          Balances continuous scaling with strong control over mobile, tablet and desktop composition.
+        </p>
+      </article>
+      <article>
+        <h2>Principal disadvantage</h2>
+        <p id="modeDisadvantage">
+          Requires careful breakpoint selection and cross-device testing.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <div class="restaurant-site">
+    <div class="site-shell">
+
+      <header class="site-header">
+        <div class="brand-row">
+          <div class="brand">
+            <div class="brand-mark" aria-hidden="true">☕︎</div>
+            <div>
+              <h2>Saffron Table</h2>
+              <p>Seasonal plates, warm spice, modern hospitality.</p>
+            </div>
+          </div>
+          <span class="mode-label" id="modeLabel">Responsive mode</span>
+        </div>
+
+        <nav class="site-nav" aria-label="Primary navigation">
+          <ul>
+            <li><a href="#welcome">Welcome</a></li>
+            <li><a href="#menu">Menu</a></li>
+            <li><a href="#specials">Today's Specials</a></li>
+            <li><a href="#visit">Visit</a></li>
+          </ul>
+        </nav>
+      </header>
+
+      <main id="main-content">
+        <section class="hero" id="welcome" aria-labelledby="hero-title">
+          <div class="hero-content">
+            <p class="eyebrow">Neighborhood dining · Est. 2026</p>
+            <h3 id="hero-title">A table built around colour, spice and season.</h3>
+            <p>
+              Saffron Table pairs Mediterranean warmth with contemporary cooking,
+              using fresh produce, aromatic spices and simple techniques.
+            </p>
+            <a class="hero-cta" href="#menu">Explore the menu</a>
+          </div>
+        </section>
+
+        <div class="content-area">
+          <div class="main-layout">
+            <section id="menu" aria-labelledby="menu-title">
+              <h3 class="section-heading" id="menu-title">Menu Highlights</h3>
+
+              <div class="menu-grid">
+                <article class="dish-card">
+                  <div class="dish-card__top">
+                    <h4>Saffron Risotto</h4>
+                    <span class="price">€18</span>
+                  </div>
+                  <p>Carnaroli rice, saffron, aged Parmesan, lemon oil.</p>
+                </article>
+
+                <article class="dish-card">
+                  <div class="dish-card__top">
+                    <h4>Charred Aubergine</h4>
+                    <span class="price">€14</span>
+                  </div>
+                  <p>Tahini, pomegranate, herbs, toasted sesame.</p>
+                </article>
+
+                <article class="dish-card">
+                  <div class="dish-card__top">
+                    <h4>Sea Bass Fillet</h4>
+                    <span class="price">€24</span>
+                  </div>
+                  <p>Fennel, citrus beurre blanc, seasonal greens.</p>
+                </article>
+
+                <article class="dish-card">
+                  <div class="dish-card__top">
+                    <h4>Spiced Lamb Kofta</h4>
+                    <span class="price">€21</span>
+                  </div>
+                  <p>Mint yoghurt, roasted pepper, flatbread, sumac.</p>
+                </article>
+
+                <article class="dish-card">
+                  <div class="dish-card__top">
+                    <h4>Heritage Tomato Salad</h4>
+                    <span class="price">€12</span>
+                  </div>
+                  <p>Burrata, basil, olive crumb, balsamic glaze.</p>
+                </article>
+
+                <article class="dish-card">
+                  <div class="dish-card__top">
+                    <h4>Pistachio Orange Cake</h4>
+                    <span class="price">€9</span>
+                  </div>
+                  <p>Orange blossom cream, pistachio praline.</p>
+                </article>
+              </div>
+            </section>
+
+            <aside class="specials-panel" id="specials" aria-labelledby="specials-title">
+              <h3 id="specials-title">Today's Specials</h3>
+              <p>Small-batch dishes prepared for today's service.</p>
+              <ul class="special-list">
+                <li><strong>Lunch:</strong> Harissa chicken bowl — €16</li>
+                <li><strong>Chef's plate:</strong> Truffle mushroom orzo — €19</li>
+                <li><strong>Dessert:</strong> Cardamom crème brûlée — €10</li>
+              </ul>
+            </aside>
+          </div>
+
+          <section class="info-grid" id="visit" aria-labelledby="visit-title">
+            <h3 id="visit-title" class="visually-hidden">Opening hours and contact information</h3>
+
+            <article class="info-card">
+              <h3>Opening Hours</h3>
+              <p><strong>Mon–Thu:</strong> 12:00–22:00</p>
+              <p><strong>Fri–Sat:</strong> 12:00–23:30</p>
+              <p><strong>Sunday:</strong> 12:00–21:00</p>
+            </article>
+
+            <article class="info-card">
+              <h3>Contact & Location</h3>
+              <p>18 Saffron Lane, Berlin</p>
+              <p><a href="tel:+493055501826">+49 30 5550 1826</a></p>
+              <p><a href="mailto:hello@saffrontable.example">hello@saffrontable.example</a></p>
+            </article>
+          </section>
+        </div>
+      </main>
+
+      <footer class="site-footer">
+        <p>&copy; <span id="year"></span> Saffron Table · Fictional academic demonstration website.</p>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const tabs = Array.from(document.querySelectorAll("[data-layout-choice]"));
+      const body = document.body;
+      const viewportWidth = document.getElementById("viewportWidth");
+      const modeDefinition = document.getElementById("modeDefinition");
+      const modeAdvantage = document.getElementById("modeAdvantage");
+      const modeDisadvantage = document.getElementById("modeDisadvantage");
+      const modeDescription = document.getElementById("mode-description");
+      const modeLabel = document.getElementById("modeLabel");
+      const year = document.getElementById("year");
+
+      const modeContent = {
+        fixed: {
+          label: "Fixed mode",
+          definition:
+            "A 980px desktop-oriented container with fixed internal column widths that do not change with the viewport.",
+          advantage:
+            "Produces predictable pixel-level composition on the screen size for which it was designed.",
+          disadvantage:
+            "Narrow screens can clip content or require horizontal scrolling because the layout does not shrink."
+        },
+        fluid: {
+          label: "Fluid mode",
+          definition:
+            "A percentage-based layout whose container and columns continuously expand or contract with the viewport.",
+          advantage:
+            "Uses available screen space efficiently and scales smoothly without abrupt layout jumps.",
+          disadvantage:
+            "Very wide or very narrow viewports can create awkward line lengths and compressed content."
+        },
+        adaptive: {
+          label: "Adaptive mode",
+          definition:
+            "Several predefined fixed layouts are selected at small, medium and large viewport breakpoints.",
+          advantage:
+            "Each device range receives a deliberately composed arrangement with strong designer control.",
+          disadvantage:
+            "The page jumps between preset states and requires multiple layout variants to maintain."
+        },
+        responsive: {
+          label: "Responsive mode",
+          definition:
+            "Fluid dimensions are combined with flexible Grid/Flexbox structures and deliberate media-query breakpoints.",
+          advantage:
+            "Balances continuous scaling with controlled structural changes across mobile, tablet and desktop screens.",
+          disadvantage:
+            "Requires thoughtful breakpoint selection, flexible component design and thorough cross-device testing."
+        }
+      };
+
+      function updateViewportWidth() {
+        viewportWidth.textContent = String(window.innerWidth);
+      }
+
+      function activateLayout(layout, focusTab = false) {
+        if (!Object.prototype.hasOwnProperty.call(modeContent, layout)) {
+          return;
+        }
+
+        body.dataset.layout = layout;
+
+        tabs.forEach((tab) => {
+          const isActive = tab.dataset.layoutChoice === layout;
+          tab.setAttribute("aria-selected", String(isActive));
+          tab.tabIndex = isActive ? 0 : -1;
+
+          if (isActive) {
+            modeDescription.setAttribute("aria-labelledby", tab.id);
+            if (focusTab) {
+              tab.focus();
+            }
+          }
+        });
+
+        const content = modeContent[layout];
+        modeDefinition.textContent = content.definition;
+        modeAdvantage.textContent = content.advantage;
+        modeDisadvantage.textContent = content.disadvantage;
+        modeLabel.textContent = content.label;
+      }
+
+      tabs.forEach((tab, index) => {
+        tab.addEventListener("click", () => {
+          activateLayout(tab.dataset.layoutChoice);
+        });
+
+        tab.addEventListener("keydown", (event) => {
+          let nextIndex = null;
+
+          if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+            nextIndex = (index + 1) % tabs.length;
+          } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+            nextIndex = (index - 1 + tabs.length) % tabs.length;
+          } else if (event.key === "Home") {
+            nextIndex = 0;
+          } else if (event.key === "End") {
+            nextIndex = tabs.length - 1;
+          }
+
+          if (nextIndex !== null) {
+            event.preventDefault();
+            activateLayout(tabs[nextIndex].dataset.layoutChoice, true);
+          }
+        });
+      });
+
+      window.addEventListener("resize", updateViewportWidth, { passive: true });
+
+      updateViewportWidth();
+      activateLayout("responsive");
+      year.textContent = String(new Date().getFullYear());
+    })();
+  </script>
+</body>
+</html>
